@@ -1,16 +1,30 @@
+import sys
+from pathlib import Path
 """python build_records.py INPUT.csv OUTPUT.csv (Python 3.9+)"""
 import argparse
 import csv
 import json
 import re
+import sys
+
 
 NAME = r"[A-Z][a-zA-Z'’-]+"
 DITTO = re.compile(r'^[«»“”"]+\s*(?=[A-Z])')
 PERSON = re.compile(rf"^({NAME})\s+(?:{NAME}|[A-Z])\b")
 BUSINESS = re.compile(r'\b(?:Co|Corp|Inc|Ltd|Company|Bros)\b|&')
 ADDRESS = re.compile(r'^(?:rm\s+\d|(?:h|bds|res)\s+(?:at\b|\d)|warehouse\s+\d)')
-FIELDS = 'page page_id source_url group joined_text record_text review_fragment source_lines raw_lines operations review_flags'.split()
 
+HEADER = ['volume_id', 'page_id', 'leaf_num', 'bookreader_index', 'printed_page',
+          'Year', 'Page', 'Surname', 'Given name', 'Occupation',
+          'Employer / affiliation', 'Work address', 'Home address',
+          'Residence marker', 'Transcription']
+AUDIT = ['source_lines', 'raw_lines', 'operations', 'review_flags', 'review_fragment']
+MARKER = re.compile(r"(?<![\w'’])(h|bds|res)\b\s+(?=\S)")
+MARKER_NAME = {'h': 'house', 'bds': 'boards', 'res': 'resides'}
+STREETISH = re.compile(r"^(?:\d|rms?$|cor$|opp$|bet$|ab$|bel$|c$|n$|r$)")
+NAME_TOKEN = re.compile(r"^[A-Z][A-Za-z'’.-]*$")
+SKIP_FLAGS = {'outside_body', 'empty_ocr', 'symbols_only',
+              'detached_ditto_mark', 'possible_surname_heading'}
 
 ABBREVIATIONS = {'Alls': 'Allston',
  'Am': 'American',
@@ -45,14 +59,14 @@ ABBREVIATIONS = {'Alls': 'Allston',
  'E B': 'East Boston',
  'E B Co': 'East Boston Co',
  'E B T R R Co': 'East Boston Terminal Railroad Co',
- 'E E I Co': 'Edison Electric Illuminationg Co',
+ 'E E I Co': 'Edison Electric Illuminating Co',
  'Ex': 'Express',
  'F E': 'Fire Engine',
  'F H mkt': 'Faneuil Hall market',
  'F H sq': 'Faneuil Hall square',
  'Fairm': 'Fairmount',
  'Fen': 'Fenway',
- 'G E Co': 'General Elctric CO',
+ 'G E Co': 'General Elctric Co',
  'H P': 'Hyde Park',
  'H T D': 'Hoosac Tunnel Docks',
  'Hlds': 'Highlands',
@@ -345,9 +359,16 @@ def build(rows):
                     flags.add('uncertain_start')
         if '[' in line or ']' in line or re.search(r'\bdo\b', line):
             flags.add('check_context')
+        m_page = re.match(r'^(.+?)-leaf(\d+)$', page_id)
+        meta = {
+            'volume_id': row.get('volume_id') or (m_page.group(1) if m_page else ''),
+            'leaf_num': row.get('leaf_num') or (m_page.group(2) if m_page else ''),
+            'bookreader_index': row.get('bookreader_index') or row.get('leaf', ''),
+            'printed_page': row.get('printed_page') or page,
+        }
         current = dict(page=page, page_id=page_id, source_url=url, group=column or block,
                        record_text=line, source_lines=[source], raw_lines=[raw],
-                       operations=operations, review_flags=flags)
+                       operations=operations, review_flags=flags, meta=meta)
     if current:
         yield flag_place(current, weights)
 
@@ -387,30 +408,159 @@ def clean_symbols(text, flags):
         body = ''
     return body, fragment
 
+# added for structure to match ground truth
+
+def split_home(text):
+    found = list(MARKER.finditer(text))
+    if not found:
+        return text, '', ''
+    m = found[-1]
+    return text[:m.start()].rstrip(' ,;'), m[1], text[m.end():].strip(' .,;')
+
+
+def split_name(text, max_tokens=4):
+    """Leading capitalised tokens (surname + given names/initials)."""
+    tokens = text.split()
+    taken = 0
+    for tok in tokens:
+        bare = tok.rstrip(',;')
+        if taken >= max_tokens or not NAME_TOKEN.match(bare):
+            break
+        taken += 1
+        if bare != tok:
+            break
+    return tokens[:taken], ' '.join(tokens[taken:])
+
+
+def split_rest(rest):
+    """rest = everything after the name and before the residence marker."""
+    occupations, employers, addresses = [], [], []
+    for seg in (s.strip() for s in rest.split(',')):
+        if not seg:
+            continue
+        words = seg.split()
+        occ = []
+        while (words and words[0][0].islower()
+               and words[0] not in {'at', 'with'}
+               and not STREETISH.match(words[0])):
+            occ.append(words.pop(0))
+        if occ:
+            occupations.append(' '.join(occ))
+        if words and words[0] in {'at', 'with'}:
+            words.pop(0)
+        if not words:
+            continue
+        cut = next((i for i, w in enumerate(words) if STREETISH.match(w)), None)
+        if cut is None:
+            (employers if words[0][0].isupper() else addresses).append(' '.join(words))
+        else:
+            if cut:
+                employers.append(' '.join(words[:cut]))
+            addresses.append(' '.join(words[cut:]))
+    return '; '.join(occupations), ', '.join(employers), ', '.join(addresses)
+
+
+def parse_entry(body, flags):
+    out = dict.fromkeys(('Surname', 'Given name', 'Occupation', 'Employer / affiliation',
+                         'Work address', 'Home address', 'Residence marker'), '')
+    if not body or body.startswith('See '):
+        return out
+    ex = lambda t: expand(t, flags)[0] if t else ''
+
+    pre, marker, home = split_home(body)
+    firm = re.search(r'\(([^)]*)\)', pre)
+    firm_text = ''
+    if firm:
+        firm_text = firm[1].strip()
+        pre = (pre[:firm.start()] + ' ' + pre[firm.end():]).strip(' ,;')
+
+    first = pre.partition(',')[0]
+    first = pre.partition(',')[0]
+    if BUSINESS.search(first):
+        flags.add('business_entry')
+        if ',' in pre:
+            surname, _, rest = pre.partition(',')
+        else:
+            m_biz = re.search(r'\b(?:Co|Corp|Inc|Ltd|Company|Bros)\b\.?', pre)
+            if m_biz:
+                surname, rest = pre[:m_biz.end()], pre[m_biz.end():]
+            else:
+                surname, rest = pre, ''
+        surname, given = surname.strip(), ''
+    else:
+        tokens, rest = split_name(pre)
+        clean = [t.rstrip(',;') for t in tokens]
+        if 'unknown_surname' in flags:
+            surname, given = '', ' '.join(clean)
+        elif clean:
+            surname, given = clean[0], ' '.join(clean[1:])
+        else:
+            surname = given = ''
+            flags.add('no_name_found')
+
+    occupation, employer, work = split_rest(rest)
+    if firm_text and not employer:
+        employer = firm_text
+
+    home_full = ex(f'{marker} {home}') if home else ''
+    out.update({
+        'Surname': surname, 'Given name': given,
+        'Occupation': ex(occupation), 'Employer / affiliation': ex(employer),
+        'Work address': ex(work),
+        'Home address': home_full.split(' ', 1)[1] if ' ' in home_full else home_full,
+        'Residence marker': MARKER_NAME.get(marker, marker),
+    })
+    return out
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('input')
-    parser.add_argument('output')
-    args = parser.parse_args()
-    from pathlib import Path
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument('input')
+    ap.add_argument('output')
+    ap.add_argument('--audit', action='store_true', help='append audit columns')
+    ap.add_argument('--keep-nonrecords', action='store_true',
+                    help='also write page furniture, headings and empty lines')
+    args = ap.parse_args()
     if Path(args.input).resolve() == Path(args.output).resolve():
-        parser.error('Choose an output path different from the input')
-    with open(args.input, encoding='utf-8-sig', newline='') as src, open(args.output, 'w', encoding='utf-8-sig', newline='') as dst:
-        writer = csv.DictWriter(dst, FIELDS)
+        ap.error('Choose an output path different from the input')
+
+    fields = HEADER + (AUDIT if args.audit else [])
+    written = skipped = 0
+    with open(args.input, encoding='utf-8-sig', newline='') as src, \
+         open(args.output, 'w', encoding='utf-8-sig', newline='') as dst:
+        writer = csv.DictWriter(dst, fields)
         writer.writeheader()
-        for record in build(csv.DictReader(src)):
-            flags = record['review_flags']
-            if record['record_text'].endswith('-'):
+        for rec in build(csv.DictReader(src)):
+            flags = rec['review_flags']
+            if rec['record_text'].endswith('-'):
                 flags.add('open_hyphen')
-            record['joined_text'] = record['record_text']
-            body, record['review_fragment'] = clean_symbols(record['joined_text'], flags)
-            record['record_text'], changes = expand(body, flags)
-            record['operations'].extend('expand:' + key for key in changes)
-            record['review_flags'] = '|'.join(sorted(flags))
-            for key in ('raw_lines', 'source_lines', 'operations'):
-                record[key] = json.dumps(record[key], ensure_ascii=False)
-            writer.writerow(record)
+            body, fragment = clean_symbols(rec['record_text'], flags)
+            if (flags & SKIP_FLAGS or not body) and not args.keep_nonrecords:
+                skipped += 1
+                continue
+            meta = rec.get('meta', {})
+            volume_id = meta.get('volume_id', '')
+            year = re.search(r'(?<!\d)(1[89]\d\d)(?!\d)', volume_id)
+            printed = meta.get('printed_page') or rec['page']
+            row = {
+                'volume_id': volume_id,
+                'page_id': rec['page_id'],
+                'leaf_num': meta.get('leaf_num', ''),
+                'bookreader_index': meta.get('bookreader_index', ''),
+                'printed_page': printed,
+                'Year': year[1] if year else '',
+                'Page': printed,
+                'Transcription': expand(body, flags)[0],
+            }
+            row.update(parse_entry(body, flags))
+            if args.audit:
+                row.update(source_lines=json.dumps(rec['source_lines'], ensure_ascii=False),
+                           raw_lines=json.dumps(rec['raw_lines'], ensure_ascii=False),
+                           operations=json.dumps(rec['operations'], ensure_ascii=False),
+                           review_flags='|'.join(sorted(flags)),
+                           review_fragment=fragment)
+            writer.writerow(row)
+            written += 1
+    print(f'{written} records written, {skipped} non-record lines skipped', file=sys.stderr)
 
 
 if __name__ == '__main__':
