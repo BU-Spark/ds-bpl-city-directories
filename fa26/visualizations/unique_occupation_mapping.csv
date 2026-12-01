@@ -1,4 +1,5 @@
 Original_Occupation,Canonical_Occupation,Occupation_Category,Match_Stage
+,,Missing / Unknown,stage1_filter
 clerk,clerk,Clerical & Office,stage2_exact
 mason,mason,Engineering & Skilled Trades,stage2_exact
 newsboy,newsboy,Manual Labor & Personal Service,stage2_exact
