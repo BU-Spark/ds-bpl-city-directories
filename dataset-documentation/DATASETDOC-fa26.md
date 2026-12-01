@@ -1,123 +1,153 @@
-***Project Information*** 
+# Fall 2026 dataset documentation
 
-**Project Name:** Boston Public Library (BPL): Boston City Directories Collection
-**Github Repository:** https://github.com/BU-Spark/ds-bpl-city-directories.git
-**Google Drive:** https://drive.google.com/drive/folders/1lupe8jc-6P4AzP2e0z5tHROopPPMQVj9
-**Clients:** Boston Public Library and Leventhal Map & Education Center
-**Client Contacts:** Eben English and Garrett Dash Nelson
-**Class:** DS701
+## Project information
 
-**What it's about:**
-Converting the digitized 1916 Boston City Directory (~3,000 pages of raw, shorthand-heavy OCR text) into a structured, geocoded dataset of Boston's residents, occupations, and addresses.
+- **Project:** Boston Public Library · 1916 Boston City Directory OCR.
+- **Repository:** [BU-Spark/ds-bpl-city-directories](https://github.com/BU-Spark/ds-bpl-city-directories), shared integration branch `dev`.
+- **Clients:** Boston Public Library and Leventhal Map & Education Center.
+- **Client contacts:** Eben English and Garrett Dash Nelson.
+- **Class:** DS701, Fall 2026.
+- **Project Drive listed by the team:** [shared folder](https://drive.google.com/drive/folders/1lupe8jc-6P4AzP2e0z5tHROopPPMQVj9). A completed raw-capture delivery location is not yet documented in this repository.
 
-**The goal:**
-Build a reproducible Python pipeline to extract, normalize, and geocode the directory entries (with accuracy validation) into a CSV and GeoJSON dataset. This allows researchers and the Boston Public Library / Leventhal Map & Education Center to map 1916 socioeconomic patterns and compare who lived in the city against who owned property on historical city atlases (Atlascope).
+The current deliverable is normalized CSV data from selected general-directory
+pages in the two 1916 volumes. Historical mapping and geocoding are broader
+project goals; this release does not include coordinates or GeoJSON.
 
-***Dataset Information***
+## Sources and scope
 
-**Datasets:** [1916 Boston Directory, Vol. 1 (A–O)](https://archive.org/details/bostonmassachuse1916112samp) and [1916 Boston Directory, Vol. 2 (O–Z)](https://archive.org/details/bostonmassachuse19162112samp)
+| Volume | Internet Archive item | Selected physical scans | Production batches |
+| --- | --- | ---: | ---: |
+| Volume 1 (A–O) | [bostonmassachuse1916112samp](https://archive.org/details/bostonmassachuse1916112samp) | 1,371 | 14 |
+| Volume 2 (O–Z) | [bostonmassachuse19162112samp](https://archive.org/details/bostonmassachuse19162112samp) | 566 | 6 |
 
-**Data Dictionary:**
-Based on ground truth dataset
-Tags: OCR, NLP, Named Entity Recognition, Geospatial Analysis & Geocoding, Data Cleaning / ETL, Entity Resolution / Record Linkage, Housing, Civic Tech, Transportation, Digital Humanities, Urban History, Historical GIS, Labor & Demographics, Boston / New England Heritage
+The selected scope is 1,937 physical scans, defined by the checked-in
+[manifests](../fa26/ocr/manifests/) and [plans](../fa26/ocr/plans/). It is not all
+pages in either IA item. Volume 1 includes 1,370 primary scans and supplementary
+printed p160; ad leaves 781/782 are excluded. Its printed-label gap 775–778 is
+recorded in the source metadata. Volume 2 selects leaves 7–572, printed labels
+1535–2144. Leaf 571 is one scan labelled 2099–2143. The separate Boston Business
+Directory starts at leaf 573 / p2145 and is excluded. The bottom of p2144 contains
+supplementary notices retained in the capture.
 
-| Field Name | Data Type | Description | Example Value |
-| :--- | :--- | :--- | :--- |
-| **Year** | Integer | Publication year of the directory volume | `1916` |
-| **Page** | Integer | Physical/scanned page number in the volume | `165` |
-| **Surname** | String | Individual's last name (carried down from column header if omitted via ditto) | `Abramson` |
-| **Given name** | String | Individual's first name and/or middle initials | `Harry` |
-| **Occupation (as printed)** | String | Unnormalized trade, profession, or role as it appears in the text | `grocer` |
-| **Employer / affiliation** | String | Associated business, firm, or organization (often parenthetical in source) | `Abramson Bros` |
-| **Work address (raw)** | String | Unnormalized business or workplace street address(es) as printed | `409 and 520 Main` |
-| **Home address (raw)** | String | Unnormalized residential street address as printed | `43 Eden` |
-| **Residence marker** | String | Shorthand indicator of housing status (`h` = home/head of household, `bds` = boards) | `h` |
-| **Transcription (working)** | String | Full raw/working text string of the directory entry | `Harry (Abramson Bros) grocer 409 and 520 Main Chsn and 45 Eden do h 43 do` |
+A physical leaf, BookReader index and printed page label are separate
+identifiers. Use `(volume_id, leaf_num)` across volumes and preserve composite
+labels as strings.
 
-*Motivation* 
+## Motivation and composition
 
-While the raw scans and OCR text are hosted on the Internet Archive, the structured, geocoded dataset itself is being created specifically for this project by the Boston Public Library (BPL), the Leventhal Map & Education Center, and BU Spark!.
+The workflow makes historical directory text available as tabular data with
+source-line provenance. The original material contains residents, firms,
+occupations, addresses, cross-references and notices. Its shorthand, ditto marks,
+layout and OCR errors make automated entry reconstruction uncertain.
 
-The dataset transforms the 1916 Boston City Directory (~3,000 pages of dense, shorthand-heavy, unstructured OCR text) into a clean, structured, and geocoded tabular/spatial dataset (CSV and GeoJSON) covering Boston's residents, occupations, housing tenure (h vs. bds), and addresses.
+The [published release](../fa26/results/README.md) has 40 CSV files: 20 main
+batch outputs and 20 corresponding quarantine outputs. Volume 1 has 289,150
+main rows and 4,690 quarantine rows; Volume 2 has 117,754 and 2,348 respectively.
+Counts exclude headers. Header-only quarantine files are kept explicitly.
+Rows are normalized record candidates, not verified individual people.
+Normalization may merge lines and omit non-record categories; CSV page counts
+therefore do not replace the original capture coverage/attempt records.
 
-  1. Spatial & Historical Mapping: To be ingested as a queryable geographic layer inside the Leventhal Center's historical mapping tools (specifically Atlascope).
+The [ground-truth CSV](../fa26/data/ground_truth/ground_truth_161_167.csv) is a
+separate hand-transcribed evaluation sample, not the full dataset. Original
+team workbooks are retained under
+[`ground_truth/source/`](../fa26/data/ground_truth/source/). Similar filenames
+are not treated as proof of duplicate content. `abbrevs.csv` is reference
+material; the normalizer embeds its own abbreviation mapping.
 
-  2. Socioeconomic Research: To enable quantitative analysis of 1916 Boston—specifically mapping occupational clustering, homeownership versus boarding rates across neighborhoods, and suburban commuting patterns into Boston proper.
+## Published data dictionary
 
-  3. Pipeline Benchmarking: To establish an open-source, documented extraction and accuracy-validation workflow that future teams can reuse on other directory years.
+The exact 20 column names below apply to both main and quarantine CSVs. Files
+are UTF-8 with BOM; CSV values are strings, with integer-like identifiers where
+present. Empty fields may reflect missing print content or parser uncertainty.
 
-The Gap It Fills:
+| Column | Meaning |
+| --- | --- |
+| `volume_id` | Volume identifier, e.g. `boston-1916-vol2-oz` |
+| `page_id` | Page identity carried from the native capture |
+| `leaf_num` | Physical scan leaf number within the volume |
+| `bookreader_index` | Source BookReader index, distinct from printed labels |
+| `printed_page` | Printed page label, including composite labels |
+| `Year` | Publication year inferred from the volume identifier |
+| `Page` | Printed page label for downstream tabular use |
+| `Surname` | Automatically parsed or contextually expanded surname/firm text |
+| `Given name` | Automatically parsed given names or initials |
+| `Occupation` | Parsed occupation text with abbreviation expansion |
+| `Employer / affiliation` | Parsed employer or affiliation text |
+| `Work address` | Parsed work address text |
+| `Home address` | Parsed residence address text |
+| `Residence marker` | Expanded housing marker, e.g. `house`, `boards`, `resides` |
+| `Transcription` | Automatically normalized and expanded record text |
+| `source_lines` | JSON array of contributing native line IDs |
+| `raw_lines` | JSON array of corresponding raw OCR strings |
+| `operations` | JSON array of normalization operations |
+| `review_flags` | Pipe-delimited reasons for review |
+| `review_fragment` | Detached or uncertain fragment retained for review |
 
-  1. Usability Gap: On the Internet Archive, the directories exist only as a "wall of words"—searchable as raw, error-prone OCR text full of 1916 abbreviations and ditto marks (do), making them impossible to filter, aggregate, or map as data.
+The six-column five-model comparison table and 23-column native OCR line tables
+are earlier pipeline stages with different schemas. They are not substitutes
+for these 20-column published files. No geocoding or probability/confidence
+column is included in the published schema.
 
-  2. Historical Data Gap (Occupancy vs. Ownership): Existing historical city atlases (from the 1880s–1940s) record who owned property in Boston, whereas city directories record who actually lived and worked there. Until now, neither source supported comparing property ownership against actual residency; structuring and geocoding the directory bridges that gap.
+## Collection and evaluation
 
-*Composition*
+The team compared Tesseract, dots.mocr, EasyOCR, PaddleOCR and Qwen3-VL-2B on
+printed pages 161–167, retaining 1,573 shared detected lines and original model
+responses. Katherine's [evaluation notebook](../fa26/model_comparison/accuracy_measure_pipeline.ipynb)
+compares those five outputs plus an Internet Archive baseline against 1,369 GT
+rows. It normalizes text streams and aligns GT to a prefix of each OCR stream,
+reporting CER/WER, error diagnostics and bootstrap comparisons. Results describe
+this sample and do not estimate whole-volume or field-extraction accuracy.
 
-Each instance represents an individual residential directory listing (a person living and/or working in Boston in 1916), along with a secondary manually transcribed ground-truth validation subset. The dataset is delivered in tabular (CSV) and geospatial (GeoJSON) formats, derived from underlying text (OCR) and image (JP2 scans) data.
+The team selected Tesseract for full-page production capture. The pinned profile
+is Tesseract 5.3.4, English tessdata_best, OEM 1, PSM 3, grayscale, 2× Lanczos,
+10 px white border and one CPU worker. The source layer records the actual
+image URL and checksum, including configured cache/fallback handling. Historical
+quality, recovery and bounded validation materials remain on their original
+branches, linked from the [root README](../README.md#historical-validation-and-exploratory-work).
+The 1916 material was processed during Fall 2026.
 
-The final dataset targets the complete residential listings across both 1916 volumes (~3,000 pages total, representing hundreds of thousands of individual resident entries—exact count determined upon full pipeline execution), paired with a manually transcribed ground-truth sample for accuracy benchmarking.
+## Preprocessing and normalization
 
-It is a sample of a larger historical collection—specifically, a single year (1916) and section (residential listings, excluding business and street directories) drawn from the broader Boston City Directories series (published late 1700s–1980s). It is not statistically representative of all years, as demographics, city boundaries, and publisher conventions shifted over time.
+Production OCR preserves native TXT/TSV/HOCR and line tables. Capture-time checks
+record integrity/layout diagnostics and isolate unresolved pages. These are
+capture checks, not human transcription accuracy labels.
 
-Each instance of the ground truth and OCR tables contains both raw and extracted/engineered features: raw OCR text (Transcription (working)), source provenance (Year, Page), extracted fields (Surname, Given name, Occupation, Employer, Work/Home address, Residence marker, Neighborhood), normalized values, geocoded coordinates (Latitude, Longitude), and extraction/geocoding confidence scores.
+The [normalizer](../fa26/normalization/README.md) processes accepted and quarantine
+line tables separately. It applies contextual surname expansion, candidate
+continuation joins, abbreviation expansion, symbol handling and field parsing.
+Audit columns preserve source text, line IDs, transformations and review flags.
+The 40 published files were carried forward unchanged from their source
+commits; repository cleanup does not re-run OCR or normalization.
 
-Certain fields (such as middle initials, employers, work addresses, or residence markers) are frequently absent because they were omitted in the original 1916 print publication. Additionally, geocoded coordinates (Lat/Lon) will be missing (null) for entries with renamed, vanished, or unresolvable historical street addresses, or suburban residences outside the geocoder's coverage.
+## Uses and limitations
 
-There is no recommended data split, however, the manually transcribed ground-truth sample serves as an evaluation/benchmark split to measure field-level extraction accuracy against the full automated output. 
+The CSVs support traceable OCR review and further work on historical entries,
+occupations and addresses. Potential later work includes human correction,
+field-level validation, historical geocoding and map integration.
 
-Primary sources of noise include 1916 OCR artifacts (misread characters, broken hyphens, merged columns), ditto-mark (do) propagation errors (misattributing surnames or streets down a column), shorthand ambiguity, and geocoding mismatches caused by 20th-century street renamings or urban renewal. Redundancies may occur when individuals have multiple listings (e.g., cross-referenced at both home and business addresses).
+The main known limitations are OCR character errors, fragments, merged columns,
+uncertain ditto/continuation inference, incomplete field parsing and mixed
+person/firm/notice content. Quarantined rows require separate review. A `house`
+marker describes the directory's residence notation and does not establish
+property ownership. The selected pages and evaluation sample do not establish
+representativeness of all residents, directory sections, years or cities.
 
-The extracted CSV/GeoJSON files are self-contained, though each record includes a source page reference linking back to the Internet Archive volumes, and geocoding relies on external reference layers (e.g., US Census Geocoder / BPL historical street data).
+Source material may contain historical language and social categories requiring
+contextual interpretation. Row counts should not be treated as census counts
+or used to make claims about unlisted populations without additional evidence.
 
-  - Persistence: Internet Archive items use persistent identifiers, and BPL/Digital Commonwealth steward archival copies, though third-party geocoding APIs can change over time.
+## Distribution, maintenance and provenance
 
-  - Archival versions: Yes—the underlying 1916 volumes are permanently archived on the Internet Archive and held physically/digitally by BPL.
+Published normalized CSVs, the comparison sample and necessary code/configuration
+are tracked in Git. Full production images, native outputs, weights, checkpoints
+and detailed logs remain runtime data outside Git. Retain original complete run
+directories for audit; source-line IDs connect published rows back to those
+files. Their team delivery location must be recorded in the handoff when shared.
 
-  - Restrictions: The 1916 directory is in the public domain with no licensing fees or access restrictions.
-
-All records are derived from a publicly published 1916 directory (over 110 years old) and contain no private communications or legally privileged data.
-
-None of the content is necessarily sensitvie or offensive, as it consists of factual names, addresses, and trades. However, as an unedited historical document from 1916, certain archaic occupational titles, institutional names, or demographic labels may reflect outdated social norms or biases of the era.
-
-Every instance explicitly lists a natural person’s full name, occupation, and exact street address. Because the records date from 1916, the vast majority of listed individuals are deceased, minimizing modern privacy risks, though records can be linked to living descendants via genealogical research.
-
-| Size of dataset | ~24 MB of plain OCR text (~12 MB per volume across Vol. 1 A–O and Vol. 2 O–Z) |
-| :---- | :---- |
-| Number of instances | ~3,000 scanned pages (~120,000+ raw text lines in Vol. 1) |
-| Number of fields  | 1 |
-| Labeled classes | 0 |
-| Number of labels  | 0 |
-  
-*Collection Process*
-
-* **Collection mechanisms & validation:** Raw OCR text (`_djvu.txt`) and scanned page images (`JP2`) were collected programmatically via the **Internet Archive API** using the `internetarchive` Python library. The ground-truth evaluation subset was **manually transcribed** by team members directly from the digitized page scans. Extraction was validated by checking page boundaries (confirming residential listings begin on page 161) and measuring Character Error Rate (CER) and Word Error Rate (WER) against the hand-transcribed ground truth.
-* **Sampling strategy:** The dataset uses a **deterministic** sampling strategy—selecting a single historical year (**1916**) and section (**residential listings**, starting at page 161) from the broader Boston City Directories collection (1780s–1980s), alongside a contiguous page sample for manual ground-truth transcription.
-* **Collection vs. creation timeframe:** The digital files were harvested and processed during **Fall 2026**, whereas the underlying directory data was originally compiled and published in **1916**.
-
-*Preprocessing / Cleaning / Labeling*
-
-* **Preprocessing, cleaning & labeling:** Yes. Front matter (pages 1–160) and blank lines were stripped; running page headers (`BOSTON [1916] DIRECTORY`), bare page numbers, and line-end hyphens were normalized; ditto marks (`do`) were resolved to carry down surnames; 1916 shorthand/abbreviations were expanded (e.g., *Dor* $\rightarrow$ *Dorchester*); and entries were parsed into structured fields (`Surname`, `Given name`, `Occupation`, `Address`, `Residence marker`) and geocoded to latitude/longitude coordinates.
-* **Transformations applied:** Unstructured OCR text streams were segmented into individual entries, split into discrete tabular columns, standardized into both as-is and normalized representations with confidence scores, and spatially joined with geocoding outputs to generate CSV and GeoJSON files.
-* **Raw data storage:** Yes. Both the original Internet Archive volumes and extracted raw line files (`A-O_raw_lines.csv`) are preserved in the project's BU Spark! Google Drive folder and GitHub repository (large JP2 page scans are excluded via `.gitignore` and reproducible via the API script).
-* **Preprocessing code availability:** Yes. All extraction, cleaning, normalization, and accuracy-benchmarking notebooks (`api_data_extraction_pipeline.ipynb`, `accuracy_measure_pipeline.ipynb`, and parsing scripts) are available in the designated **project GitHub repository**.
-
-*Uses*
-
-* **Tasks used for so far:** Benchmarking OCR engine fidelity (CER/WER), developing and validating an automated directory-parsing pipeline, and analyzing 1916 Boston occupational clustering, homeownership vs. boarding rates (`h` vs. `bds`), and suburban commuting patterns.
-* **Other potential tasks:** Linking residential occupancy with historical property ownership data in the Leventhal Center's Atlascope viewer, genealogical research, longitudinal urban migration studies (when combined with other directory years), and training historical NER/OCR post-correction models.
-* **Composition/cleaning impacts on future use:** Known limitations include unresolvable geocoding failures for renamed or demolished streets, residual OCR/ditto-propagation errors, and the exclusion of the 1916 business and street directory sections—meaning analyses should account for missingness rather than treating counts as a 100% exhaustive census.
-* **Tasks the dataset should NOT be used for:** Modern commercial marketing/solicitation, real-time demographic or credit scoring, or drawing definitive conclusions about unlisted populations (such as non-working dependents or residents omitted by 1916 directory canvassers) without cross-referencing official census records.
-
-*Distribution*
-
-The underlying 1916 directory is in the public domain, and the structured dataset and pipeline are intended for public release via the Boston Public Library (Digital Commonwealth), the Leventhal Map & Education Center, and GitHub.
-
-*Maintenance*
-
-The open-source extraction pipeline, schema documentation, and ground-truth benchmarks are hosted on GitHub, allowing future BU Spark! teams, library technologists, or researchers to submit pull requests, adapt the parser to additional directory years or cities, and link extracted ownership layers from historical atlases.
-
-*Other*
-
-Both raw ("as-is") and normalized versions of key fields (occupation, address, residence type, neighborhood) are retained alongside confidence scores and Internet Archive page references so researchers can audit automated cleaning decisions directly against the original 1916 scans.
-
+[Results provenance](../fa26/results/README.md#provenance) records the original
+Volume-1 and Volume-2 commits. The production environment, OCR core, manifests,
+plans, normalization algorithm and published CSV bytes are retained through
+this cleanup. See [LICENSE](../LICENSE) for repository licensing and the linked
+IA items for source metadata. Future changes to schema or normalization should
+record their code/input versions and keep quarantine and source-line provenance.
