@@ -20,6 +20,10 @@ project goals; this release does not include coordinates or GeoJSON.
 | Volume 1 (A–O) | [bostonmassachuse1916112samp](https://archive.org/details/bostonmassachuse1916112samp) | 1,371 | 14 |
 | Volume 2 (O–Z) | [bostonmassachuse19162112samp](https://archive.org/details/bostonmassachuse19162112samp) | 566 | 6 |
 
+The [acquisition documentation](../fa26/data_acquisition/README.md) retains
+Katherine's original API notebook and distinguishes the IA text baseline from
+the scan images used for new Tesseract recognition.
+
 The selected scope is 1,937 physical scans, defined by the checked-in
 [manifests](../fa26/ocr/manifests/) and [plans](../fa26/ocr/plans/). It is not all
 pages in either IA item. Volume 1 includes 1,370 primary scans and supplementary

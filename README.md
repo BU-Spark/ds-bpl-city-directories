@@ -3,11 +3,12 @@
 The Fall 2026 BU Spark! workflow covers the selected 1916 Boston general-directory
 volumes. The shared integration branch is `dev`.
 
-**Five-model OCR comparison → Katherine's GT evaluation → selected Tesseract
-batch OCR → normalization → published CSVs.**
+**IA source acquisition → five-model OCR comparison → Katherine's GT evaluation
+→ selected Tesseract batch OCR → normalization → published CSVs.**
 
 | Stage | Entry point | Output |
 | --- | --- | --- |
+| Acquire source material | [IA sources and Katherine's original API notebook](fa26/data_acquisition/README.md) | Original IA text baseline and scan provenance; production page retrieval is integrated in the OCR runner |
 | Compare and select OCR | [Model comparison](fa26/model_comparison/README.md), including `accuracy_measure_pipeline.ipynb` | Five OCR outputs, IA baseline and saved CER/WER evaluation |
 | Capture both volumes | [Tesseract runner](fa26/ocr/README.md), `fa26/ocr/run_ocr.py` | Native captures and accepted/quarantined batch line tables |
 | Normalize records | [Normalization](fa26/normalization/README.md), `fa26/normalization/build_normalization.py` | Transcription, parsed fields and source-line audit columns |
@@ -27,6 +28,7 @@ Geocoding and GeoJSON are outside the current published deliverable.
 
 ```text
 fa26/
+  data_acquisition/   Original IA API notebook and source/provenance explanation
   model_comparison/   Historical five-model outputs, method and GT evaluation
   data/ground_truth/ Evaluation GT, abbreviation reference and original workbooks
   ocr/               Production runner, pinned environment, manifests and plans

@@ -23,6 +23,12 @@ Preserve audit columns, batch names, composite printed-page labels, and the
 
 ## Provenance
 
+The source images come from the two official Internet Archive items. The
+[acquisition explanation](../data_acquisition/README.md) links Katherine's
+original API notebook, the page manifests and the production image downloader.
+These published records are normalized from the team's new Tesseract captures;
+IA's existing OCR text is retained separately as an evaluation baseline.
+
 This cleanup preserves every published CSV byte-for-byte:
 
 - Volume 1: [dev commit `db30d52`, PR #17](https://github.com/BU-Spark/ds-bpl-city-directories/commit/db30d52216fae934e236f6cdc94cf8ab923fd31c).
