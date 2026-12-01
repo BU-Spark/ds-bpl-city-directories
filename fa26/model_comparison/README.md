@@ -66,6 +66,10 @@ keeps the single canonical copy. `checksums.json` retains its original evidence
 inventory; the evaluator and IA baseline are additional inputs outside that
 historical inventory.
 
+Katherine's original API download/trim notebook is retained in
+[`data_acquisition/`](../data_acquisition/README.md), which explains the IA text
+baseline and the scan images used by both comparison and production.
+
 ## Scope and limitations
 
 The sample covers printed pages 161–167 of
