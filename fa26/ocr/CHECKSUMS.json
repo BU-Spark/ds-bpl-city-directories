@@ -1,14 +1,13 @@
 {
   ".gitattributes": "fc4d86a081d7393b493b9ae276fb1d5a92650e90d73fb407e0af25feaf6d657e",
   ".gitignore": "3de277e182243bdb5474a2974d5516269c55e94ab617c13ddfcc0c9255d7f858",
-  "README.md": "83e32ac0a8f51fd7cb35afd9f1bcb4303cfd8b61f5fb5f2f4d55e994f55feec7",
+  "README.md": "2203644342f492ddddad4c3e1cdc462d129b06cd7ea258bb0a1bc5b88130bcfe",
   "config/vol1.json": "b82611b9b4ef3c96d1e74d4a02225e3e7032ba7b9bfc93761604c4a9cb52af41",
   "config/vol2.json": "75c411fe5a675d92f53e6e6f4003783b061f4efc7b40ccc4b48d25a24e72ac2f",
   "environment.yml": "bd4a02a6bec45fdcd6f3b55428418d0baac3adaa6eb648bda327c4984675bfd5",
   "manifests/vol1/manifest.json": "e4263e35945f07066fd81e41e37206cae371d4f07d9aeb47c60c140f825dc710",
   "manifests/vol2/manifest.json": "35e2a06413d4e1e81eb35fc1353bfef9b859d9ae6ed254f8d999b09303a7d842",
   "plans/1916/project.json": "9d3e44c80cff58d3641d141b0aede2228cf23e25bff1796ad21f3d89cbe0190d",
-  "plans/1916/validation/vol2-preflight.json": "4c155fbbf1390edccf88fa000cbdd10135faacf6c2ec9801e909504555b739ba",
   "plans/1916/vol1/vol1-001.json": "373daea427327f27304413a7f68f68dc463c90987cdd27fddd7ee5bece5b872c",
   "plans/1916/vol1/vol1-002.json": "4a0a28864c5f7fca3e7f325f58364f1620d385a3fb4eb89086375e3691789766",
   "plans/1916/vol1/vol1-003.json": "17037eea18dd93db227cf4784d2d297d7feb74b08e4ff2ad58fbad181a082cb7",
@@ -43,6 +42,5 @@
   "src/bpl_ocr/project.py": "1f384b917aa3315d56f777f926a9be4473258e4457dcacf5f5e27178f73d2698",
   "src/bpl_ocr/quality.py": "97fd8dfa7d57d9bd6b445e1d89f9aed25f0d77c0c24759444ea35062eac437d4",
   "src/bpl_ocr/resources.py": "54c3568c9f4b70381ba1eae8f76316278a959c9895993c00c6332515f634548c",
-  "src/bpl_ocr/source.py": "c772459f36cc23faa41327def4ae4bc119845469b822abb0bea6cfdcf5377e8c",
-  "validate_vol2.py": "1ce884bcfee219e5fe9118bc44d319822a164fae05c4985613ab68c097b25c01"
+  "src/bpl_ocr/source.py": "c772459f36cc23faa41327def4ae4bc119845469b822abb0bea6cfdcf5377e8c"
 }
