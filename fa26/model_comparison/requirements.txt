@@ -1,0 +1,6 @@
+# For accuracy_measure_pipeline.ipynb, not the five OCR engines.
+# Exact versions of the historical evaluation environment were not recorded.
+numpy
+pandas
+# Optional acceleration; a NumPy fallback is provided in the notebook.
+rapidfuzz
