@@ -23,7 +23,8 @@ conda run --prefix .runtime/ocr python -m pip install -e ./fa26/ocr
 ```
 
 The OCR profile uses Python 3.11, native **Tesseract 5.3.4**, Pillow 11.3.0 and
-psutil 7.0.0. It is separate from the existing notebooks and ground-truth setup.
+psutil 7.0.0. The comparison notebook has its own dependencies in
+`../model_comparison/requirements.txt`.
 macOS arm64 has been exercised. Linux/WSL2 needs an environment check on that
 machine; native Windows is not supported. No GPU is required.
 
@@ -44,25 +45,25 @@ python3 fa26/ocr/run_ocr.py --volume vol2 --assignment worker-vol2 --dry-run
 `--volume` defaults to `vol1`. Assignment IDs are checked against the selected
 volume. Dry runs need only Python's standard library and create no result files.
 
-## Bounded Volume-2 validation
+## Environment check and historical validation
 
-Before production, check the environment and recognize only four fixed pages:
-leaf **7, 288, 571 and 572** (first, interior, composite label and final page).
+Check the installed engine and pinned English weights without recognizing pages:
 
 ```sh
+conda run --no-capture-output --prefix .runtime/ocr python fa26/ocr/run_ocr.py --assignment worker-1 --check
 conda run --no-capture-output --prefix .runtime/ocr python fa26/ocr/run_ocr.py --volume vol2 --assignment worker-vol2 --check
-python3 fa26/ocr/validate_vol2.py --dry-run
-conda run --no-capture-output --prefix .runtime/ocr python fa26/ocr/validate_vol2.py --run --max-pages 2
-conda run --no-capture-output --prefix .runtime/ocr python fa26/ocr/validate_vol2.py --run
-python3 fa26/ocr/validate_vol2.py --status
 ```
 
-The first recognition command stops after two pages; the next resumes the same
-checkpoint. Repeating the completed command revalidates saved captures. All
-validation output stays under **`fa26/ocr/results/validation-vol2/`**, with its
-own `work/` and `batch/` directories. `--data-dir` can select another persistent
-validation directory. This sample does not initialize or complete a production
-assignment, and historical preflight results are not substituted for new runs.
+Independent pre-production validation and tests remain on their original
+branches. This production package keeps its normal environment/integrity
+checks, capture diagnostics, quarantine handling and recovery code.
+
+- Volume 1: [16-page quality review](https://github.com/BU-Spark/ds-bpl-city-directories/tree/856ac86c21cc5cedf0ad7e1b670bac8da5ab92f7/fa26/quality/stage3) and [60-page batch/recovery validation](https://github.com/BU-Spark/ds-bpl-city-directories/tree/856ac86c21cc5cedf0ad7e1b670bac8da5ab92f7/fa26/quality/stage4), completed with conditions.
+- Volume 2: [four-page validation script](https://github.com/BU-Spark/ds-bpl-city-directories/blob/f0c88a12d5dae8dd30096bb0274d137c5de5de83/fa26/ocr/validate_vol2.py) and [fixed plan](https://github.com/BU-Spark/ds-bpl-city-directories/blob/f0c88a12d5dae8dd30096bb0274d137c5de5de83/fa26/ocr/plans/1916/validation/vol2-preflight.json), for leaves 7, 288, 571 and 572.
+- [Offline regression tests](https://github.com/BU-Spark/ds-bpl-city-directories/tree/f0c88a12d5dae8dd30096bb0274d137c5de5de83/fa26/tests) remain at the same source commit.
+
+Historical results do not validate a new installation automatically. Consult
+those fixed source versions when reproducing a bounded validation run.
 
 ## Production run and status
 
@@ -106,9 +107,11 @@ plan and core code hashes. Leave those inputs stable during capture. New
 Volume-2 support does not migrate checkpoints from the older `worker-vol1`
 release into the current Volume-1 task groups.
 
-Git carries code, fixed environment/configuration, manifests and plans. Share
-complete result directories through team data storage; images, weights, logs
-and generated OCR remain Git-ignored. Existing `fa26/results/` is unaffected.
+Git carries code, fixed environment/configuration, manifests and plans.
+Images, weights, logs and native generated OCR remain Git-ignored. Retain
+complete capture directories for team data delivery. The [normalization
+stage](../normalization/README.md) reads their batch line tables and the
+[published CSVs](../results/README.md) are tracked separately in `fa26/results/`.
 
 ## Scope and interpretation
 
@@ -132,8 +135,7 @@ order. `completed` describes automated capture checks; transcription accuracy
 and reconstructed person entries require separate validation. OCR rows may
 include firms, notices, headers, continuations and artifacts.
 
-Run the offline regression suite from the repository root:
-
-```sh
-conda run --prefix .runtime/ocr python -m unittest discover -s fa26/tests -v
-```
+Package integrity is checked against `CHECKSUMS.json` before assignment commands.
+The production source, environment and volume plans are unchanged by this
+directory cleanup; the checksum inventory excludes the independent validation
+script/plan and includes this updated README.
