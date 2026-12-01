@@ -7,7 +7,7 @@ All scanned pages and the original IA OCR baseline come from these two items:
 | Volume 1 (A–O) | [bostonmassachuse1916112samp](https://archive.org/details/bostonmassachuse1916112samp) | 1,371 selected leaves, defined by the manifest |
 | Volume 2 (O–Z) | [bostonmassachuse19162112samp](https://archive.org/details/bostonmassachuse19162112samp) | Leaves 7–572, 566 physical scans |
 
-## Katherine's original API notebook
+## Original API notebook
 
 [`api_data_extraction_pipeline.ipynb`](api_data_extraction_pipeline.ipynb) is
 retained byte-for-byte from `dev` commit `db30d52`, where it lived in
