@@ -1,78 +1,57 @@
+# Boston Public Library · 1916 city directory OCR
 
-<h1 align="center">
-  <br>
-  <a href="https://www.bu.edu/spark/" target="_blank"><img src="https://www.bu.edu/spark/files/2023/08/logo.png" alt="BUSpark" width="200"></a>
-  <br>
-  Project README Template <change to project name>
-  <br>
-</h1>
+The Fall 2026 BU Spark! workflow covers the selected 1916 Boston general-directory
+volumes. The shared integration branch is `dev`.
 
-<h4 align="center">A template for the project readme file. </h4> <change to repo short description>
+**IA source acquisition → five-model OCR comparison → Katherine's GT evaluation
+→ selected Tesseract batch OCR → normalization → published CSVs.**
 
-<p align="center">
-  <a href="#key-features">Key Features</a> •
-  <a href="#how-to-use">How To Use</a> •
-  <a href="#project-description">Project Description</a> •
-  <a href="#data-locations">Data Locations</a>
-</p>
+| Stage | Entry point | Output |
+| --- | --- | --- |
+| Acquire source material | [IA sources and Katherine's original API notebook](fa26/data_acquisition/README.md) | Original IA text baseline and scan provenance; production page retrieval is integrated in the OCR runner |
+| Compare and select OCR | [Model comparison](fa26/model_comparison/README.md), including `accuracy_measure_pipeline.ipynb` | Five OCR outputs, IA baseline and saved CER/WER evaluation |
+| Capture both volumes | [Tesseract runner](fa26/ocr/README.md), `fa26/ocr/run_ocr.py` | Native captures and accepted/quarantined batch line tables |
+| Normalize records | [Normalization](fa26/normalization/README.md), `fa26/normalization/build_normalization.py` | Transcription, parsed fields and source-line audit columns |
+| Read published results | [Results](fa26/results/README.md) | 20 main CSVs and 20 corresponding quarantine CSVs |
 
-## Key Features
-In this section you will be including a list of key features of your code/project.
+## Published results
 
-You should also include a short description of what each part of your code does. (Detailed description in the readme of each directory, if applicable)
-* /path/to/directory - function and description
-  - Key notes
-* /path/to/script - function and description
-  - Key notes
-* Lorem Ipsum - Dolor Sit Amet
-  - Consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
-* Duis Aute Irure Dolor
-  - Excepteur sint occaecat
-* Excepteur Sint Occaecat
-  - Curabitur efficitur, nunc non ultricies gravida, felis purus posuere eros, sed faucibus sapien est nec quam. Nulla at nisl nisl.
- 
-## How To Use
+- [Normalized CSVs](fa26/results/normalized/): `vol1-001.csv`–`vol1-014.csv` and `vol2-001.csv`–`vol2-006.csv`.
+- [Quarantined CSVs](fa26/results/normalized_quarantined/): the same batch names, kept separately for review.
+- [Dataset documentation and the 20-column dictionary](dataset-documentation/DATASETDOC-fa26.md).
 
-To clone and run this application, you'll need <a href="https://git-scm.com" target="_blank">Git</a>
-From your command line:
+These are automated normalized record candidates. They can include businesses,
+continuations, notices and OCR artifacts; rows are not verified people.
+Geocoding and GeoJSON are outside the current published deliverable.
 
-```bash
-# Clone this repository
-$ git clone [repo link]
+## Repository layout
 
-# Further Instructions
-...
+```text
+fa26/
+  data_acquisition/   Original IA API notebook and source/provenance explanation
+  model_comparison/   Historical five-model outputs, method and GT evaluation
+  data/ground_truth/ Evaluation GT, abbreviation reference and original workbooks
+  ocr/               Production runner, pinned environment, manifests and plans
+  normalization/     Record normalization script and usage
+  results/           Published Volume-1 and Volume-2 CSVs
 ```
 
-Create a new branch from dev, add changes on the new branch you just created.
+OCR scans, model weights, native TXT/TSV/HOCR, checkpoints and full logs are
+runtime data, excluded from Git. Retain complete original capture directories
+for provenance and record their team-accessible location when handing them off.
+The published CSVs and small historical comparison evidence are tracked.
 
-You will want to look into <a href="https://git-scm.com/docs/git-branch" target="_blank">git branch</a> and <a href="https://git-scm.com/docs/git-checkout" target="_blank">git checkout</a>
+## Historical validation and exploratory work
 
-```bash
-# Create and Checkout a new branch if it doesn't exist
-$ git checkout -b your-branch main
-...
-```
+Independent validation scripts, tests, reports and early experiments remain at
+fixed commits on their original branches:
 
-Open a Pull Request to dev. Add your PM and TPM as reviewers. 
+- [Volume-1 cross-page and batch/recovery validation](https://github.com/BU-Spark/ds-bpl-city-directories/tree/856ac86c21cc5cedf0ad7e1b670bac8da5ab92f7/fa26/quality) (`yanlun`).
+- [Volume-2 four-page validation entry point](https://github.com/BU-Spark/ds-bpl-city-directories/blob/f0c88a12d5dae8dd30096bb0274d137c5de5de83/fa26/ocr/validate_vol2.py), [plan](https://github.com/BU-Spark/ds-bpl-city-directories/blob/f0c88a12d5dae8dd30096bb0274d137c5de5de83/fa26/ocr/plans/1916/validation/vol2-preflight.json) and [offline tests](https://github.com/BU-Spark/ds-bpl-city-directories/tree/f0c88a12d5dae8dd30096bb0274d137c5de5de83/fa26/tests) (`1916-ocr-dev`). Generated validation captures were not uploaded there.
+- [Ground-truth-only visualizations](https://github.com/BU-Spark/ds-bpl-city-directories/blob/6f084aa2fb8c3465d2e0ed025070686740cc5073/fa26/scripts/eda_visualizations.ipynb) (`katherine_sprint1`).
+- [Early A-sample extraction pilot](https://github.com/BU-Spark/ds-bpl-city-directories/tree/db30d52216fae934e236f6cdc94cf8ab923fd31c/fa26/data/a_sample) (before this cleanup).
 
-At the end of the semester during project wrap up open a final Pull Request to main from dev branch.
- 
-## Project Description
+The production runner retains environment/integrity checks, recovery and
+quarantine handling because they are part of normal capture execution.
 
-In this section, you should include the project description, either from the client or spark.
-
-Please make sure it reflects what you see on the documents (project description) you recieved.
-
-* Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nulla facilisi. Donec vel nunc at libero ultrices tincidunt. Vestibulum ante ipsum primis in faucibus orci luctus et ultrices posuere cubilia curae; Mauris ut ligula nec risus posuere ultricies at et ligula. Pellentesque habitant morbi tristique senectus et netus et malesuada fames ac turpis egestas.
-* Veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.
-
-## Data locations
-
-In this section, you should include the location of all of your datasets for the project (if applicable)
-
-<a href="dataset-documentation">Dataset Documentation</a>
-* Location 1: [location]
-  - [description]
-* Location 2: [location]
-  - [description]
+See [LICENSE](LICENSE) for the repository license.
