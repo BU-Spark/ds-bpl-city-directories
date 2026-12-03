@@ -13,6 +13,7 @@ volumes. The shared integration branch is `dev`.
 | Capture both volumes | [Tesseract runner](fa26/ocr/README.md), `fa26/ocr/run_ocr.py` | Native captures and accepted/quarantined batch line tables |
 | Normalize records | [Normalization](fa26/normalization/README.md), `fa26/normalization/build_normalization.py` | Transcription, parsed fields and source-line audit columns |
 | Read published results | [Results](fa26/results/README.md) | 20 main CSVs and 20 corresponding quarantine CSVs |
+| Geocode Volume 1 candidates | [Volume 1 geocoding workflow](fa26/geocoding_vol1/README.md) | Census/SAM candidate locations, unresolved addresses, summary and maps |
 
 ## Published results
 
@@ -21,8 +22,10 @@ volumes. The shared integration branch is `dev`.
 - [Dataset documentation and the 20-column dictionary](dataset-documentation/DATASETDOC-fa26.md).
 
 These are automated normalized record candidates. They can include businesses,
-continuations, notices and OCR artifacts; rows are not verified people.
-Geocoding and GeoJSON are outside the current published deliverable.
+continuations, notices and OCR artifacts; rows are not verified people. The
+optional [Volume 1 geocoding workflow](fa26/geocoding_vol1/README.md) generates
+modern address-match candidates; these are not historically verified locations
+or part of the normalized CSV deliverable.
 
 ## Repository layout
 
@@ -33,6 +36,7 @@ fa26/
   data/ground_truth/ Evaluation GT, abbreviation reference and original workbooks
   ocr/               Production runner, pinned environment, manifests and plans
   normalization/     Record normalization script and usage
+  geocoding_vol1/    Volume-1 Census/SAM candidate-geocoding workflow
   results/           Published Volume-1 and Volume-2 CSVs
 ```
 
