@@ -17,6 +17,8 @@ interchangeable inputs.
 The [root README](../README.md#historical-validation-and-exploratory-work) links
 the validation and exploratory material kept on the original branches.
 
+For more detailed documentation, please refer to this document: [Detailed Documentation](https://docs.google.com/document/d/1t6ciTxijsKGlA6t8NdoK4BJqlOQYpFw3hU8ZGy0KoRM/edit?tab=t.0)
+
 Project Summary: This project converts scanned general-directory pages from the two 1916 Boston City Directory volumes into structured, normalized tabular data (CSVs) with full source-line provenance. While the broader goal supports historical mapping and geocoding, this release focuses on text extraction, normalization, and auditability (it does not include coordinates or GeoJSON).
 
 **What the Team Did**
