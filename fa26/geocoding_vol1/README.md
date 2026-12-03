@@ -47,6 +47,29 @@ services use present-day data; matches require historical verification before
 being treated as historical locations. Batch request and SAM-page caches are
 retained to support resuming.
 
+## Large Files and Access
+
+The four full-record CSVs are stored with Git Large File Storage (Git LFS)
+rather than as regular Git blobs:
+
+- `fa26/geocoding_output/vol1/vol1_geocoded.csv` — first-pass Census results
+  for each record, including initial address queries and match details.
+- `fa26/geocoding_output/vol1_improved/vol1_geocoded_improved.csv` — results
+  from the improved address-normalization and second Census geocoding pass.
+- `fa26/geocoding_output/vol1_reconciled/vol1_geocoded_reconciled.csv` —
+  reconciled first- and second-pass candidates, with final-stage review statuses.
+- `fa26/geocoding_output/vol1_sam/vol1_geocoded_final.csv` — final delivery
+  dataset, including eligible Boston SAM fallback matches and delivery statuses.
+
+Install Git LFS before cloning, or from an existing repository run:
+
+    git lfs install
+    git lfs pull
+
+With Git LFS enabled, these paths are downloaded as regular CSV files when
+checking out the branch. Without LFS, Git checks out small pointer files in
+their place; run `git lfs pull` after setting up LFS to download the data.
+
 ## Interactive Map
 
 Run:
