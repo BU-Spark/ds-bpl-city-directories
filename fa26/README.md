@@ -7,6 +7,9 @@ Read the stages in order:
 3. **[Production OCR](ocr/README.md).** One runner uses separate manifests and batch plans for Volume 1 (1,371 selected physical pages, 14 batches) and Volume 2 (566 pages, six batches). It writes native captures, accepted rows and quarantined rows.
 4. **[Normalization](normalization/README.md).** Apply the same script separately to each main and quarantine batch CSV, keeping audit columns.
 5. **[Published results](results/README.md).** Both volumes use the same 20-column schema and batch naming.
+6. **[Volume 1 geocoding](geocoding_vol1/README.md).** An optional Census/SAM
+   workflow generates present-day address-match candidates and map outputs;
+   candidates are not historically verified.
 
 The comparison CSV has six columns and contains multiple OCR engines. Production
 batch `lines.csv` files have 23 columns and one selected engine. Published
