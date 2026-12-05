@@ -2,16 +2,22 @@
 
 ## Project information
 
-- **Project:** Boston Public Library · 1916 Boston City Directory OCR.
+- **Project:** Boston Public Library · 1916 Boston City Directory: OCR, normalization and geocoding.
 - **Repository:** [BU-Spark/ds-bpl-city-directories](https://github.com/BU-Spark/ds-bpl-city-directories), shared integration branch `dev`.
 - **Clients:** Boston Public Library and Leventhal Map & Education Center.
 - **Client contacts:** Eben English and Garrett Dash Nelson.
 - **Class:** DS701, Fall 2026.
 - **Project Drive listed by the team:** [shared folder](https://drive.google.com/drive/folders/1lupe8jc-6P4AzP2e0z5tHROopPPMQVj9). A completed raw-capture delivery location is not yet documented in this repository.
 
-The current deliverable is normalized CSV data from selected general-directory
-pages in the two 1916 volumes. Historical mapping and geocoding are broader
-project goals; this release does not include coordinates or GeoJSON.
+The deliverable has two parts, both covering selected general-directory pages
+in the two 1916 volumes:
+
+- Normalized CSV records.
+- [Geocoded candidate locations](#geocoded-outputs) for their home and work
+  addresses, as CSV, GeoJSON and maps.
+
+The geocodes are matches against present-day address data and have not been
+historically verified.
 
 ## Sources and scope
 
@@ -90,8 +96,57 @@ present. Empty fields may reflect missing print content or parser uncertainty.
 
 The six-column five-model comparison table and 23-column native OCR line tables
 are earlier pipeline stages with different schemas. They are not substitutes
-for these 20-column published files. No geocoding or probability/confidence
-column is included in the published schema.
+for these 20-column published files. The 20-column schema has no coordinate or
+probability/confidence column. Geocoding results are published as separate
+files, described next.
+
+## Geocoded outputs
+
+Each volume's final geocoding output is in its own folder:
+[`fa26/geocoding_output/vol1_sam/`](../fa26/geocoding_output/vol1_sam/) and
+[`fa26/geocoding_output/vol2_sam/`](../fa26/geocoding_output/vol2_sam/). The
+scripts are in [`fa26/geocoding_vol1/`](../fa26/geocoding_vol1/README.md) and
+[`fa26/geocoding/`](../fa26/geocoding/README.md) (Volume 2).
+
+| File | Contents |
+| --- | --- |
+| `vol1_geocoded_final.csv` / `vol2_geocoded_final.csv` | Every main normalized record: the 20 published columns plus geocoding columns for each pass. The Volume 1 file is stored with Git LFS. |
+| `addresses_final.geojson` | One Point per geocoded home or work address, with properties `record_id`, `address_type`, `occupation`, `source`, `confidence` and `historical_verification` |
+| `unresolved.csv` | Addresses that were not geocoded: `record_id`, `address_type`, `address`, `status` |
+| `summary.csv` | Counts by address type, status and source |
+| `maps/` | Interactive heatmap and static maps of residential and workplace density, occupation distribution, geocoding coverage and sources |
+
+**Method.** Each home and work address is sent to the US Census Geocoder batch
+service (benchmark `Public_AR_Current`) with city `Boston` and state `MA`. A
+second pass with improved address cleanup follows. The two passes are then
+reconciled conservatively. Remaining addresses are matched against Boston's
+Street Address Management (SAM) data where there is a unique modern address.
+
+**Final columns.** Use the `Home_delivery_*` and `Work_delivery_*` columns. The
+earlier pass columns (`Home_*`, `Home_v2_*`, `Home_final_*` and the `Work_`
+equivalents) are kept for audit.
+
+| Column suffix | Meaning |
+| --- | --- |
+| `_delivery_status` | `candidate_match`, or the reason there is no point: `missing`, `complex_address`, `insufficient_address`, `review_candidate`, `review_mismatch`, `review_coordinate_conflict`, `Tie`, `No_Match` |
+| `_delivery_source` | Which step produced the match: `pass1`, `pass2` or `Boston_SAM` |
+| `_delivery_confidence` | A category describing how the match was made, for example `agreement_candidate`, `inferred_suffix_candidate`, `explicit_suffix_candidate`, `rechecked_pass1_candidate` or `sam_unique_modern_address`. It is a label, not a probability. |
+| `_delivery_longitude`, `_delivery_latitude` | Point coordinates in decimal degrees |
+| `_delivery_matched_address` | The modern address that was matched |
+| `_delivery_historical_verification` | `not_verified` for every row |
+
+| | Volume 1 | Volume 2 |
+| --- | ---: | ---: |
+| Geocoded address entries (home / work) | 160,732 (98,419 / 62,313) | 64,022 (37,214 / 26,808) |
+| Of which from Boston SAM | 19,838 | 7,970 |
+| Share of non-empty address fields geocoded | 49.23% | 47.53% |
+
+**Limitations.** Matches use present-day address data, so streets that were
+renamed or demolished after 1916 are likely to match less often or to the
+wrong place. Every query assumes Boston, so addresses in other towns
+(Cambridge, Brookline, …) are not placed in their real town. The Volume 2
+workflow spot-checked four locations in Atlascope and Google Maps. Otherwise
+the points have not been historically verified.
 
 ## Collection and evaluation
 
@@ -108,7 +163,7 @@ is Tesseract 5.3.4, English tessdata_best, OEM 1, PSM 3, grayscale, 2× Lanczos,
 10 px white border and one CPU worker. The source layer records the actual
 image URL and checksum, including configured cache/fallback handling. Historical
 quality, recovery and bounded validation materials remain on their original
-branches, linked from the [root README](../README.md#historical-validation-and-exploratory-work).
+branches, linked from the [root README](../README.md#historical-and-exploratory-work).
 The 1916 material was processed during Fall 2026.
 
 ## Preprocessing and normalization
@@ -127,8 +182,10 @@ commits; repository cleanup does not re-run OCR or normalization.
 ## Uses and limitations
 
 The CSVs support traceable OCR review and further work on historical entries,
-occupations and addresses. Potential later work includes human correction,
-field-level validation, historical geocoding and map integration.
+occupations and addresses. The geocoded outputs support mapping and
+neighborhood-level analysis. Potential later work includes human correction,
+field-level validation, historical verification of geocodes and integration
+with the Leventhal Center's map tools.
 
 The main known limitations are OCR character errors, fragments, merged columns,
 uncertain ditto/continuation inference, incomplete field parsing and mixed
@@ -143,7 +200,8 @@ or used to make claims about unlisted populations without additional evidence.
 
 ## Distribution, maintenance and provenance
 
-Published normalized CSVs, the comparison sample and necessary code/configuration
+Published normalized CSVs, geocoded outputs (the four full Volume 1 geocoding
+CSVs through Git LFS), the comparison sample and necessary code/configuration
 are tracked in Git. Full production images, native outputs, weights, checkpoints
 and detailed logs remain runtime data outside Git. Retain original complete run
 directories for audit; source-line IDs connect published rows back to those

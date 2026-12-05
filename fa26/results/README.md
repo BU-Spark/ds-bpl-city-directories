@@ -46,4 +46,11 @@ See [normalization usage](../normalization/README.md) for input paths and
 commands, and the [data dictionary](../../dataset-documentation/DATASETDOC-fa26.md)
 for all 20 fields. Volume-2 p2144 includes supplementary notices captured with
 the page. Parsed fields, inferred joins/surnames and unresolved layout problems
-need review; this release contains no geocoding or GeoJSON output.
+need review.
+
+Geocoded versions of the main records are separate files in
+[`../geocoding_output/`](../geocoding_output/): one CSV, GeoJSON and set of maps
+per volume. They are described in the
+[dataset documentation](../../dataset-documentation/DATASETDOC-fa26.md#geocoded-outputs).
+The `*.png` figures in this folder are produced by the
+[EDA notebook](../visualizations/eda_visualizations.ipynb).
