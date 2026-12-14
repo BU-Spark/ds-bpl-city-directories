@@ -1,0 +1,11 @@
+﻿address_type,status,count
+Home,missing,89952
+Work,Tie,39329
+Work,Match,55835
+Work,missing,161872
+Work,insufficient_address,22558
+Home,Tie,39083
+Home,No_Match,11613
+Home,Match,97902
+Home,insufficient_address,50600
+Work,No_Match,9556

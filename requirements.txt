@@ -1,0 +1,25 @@
+# Analysis environment (environment A in README.md), Python 3.11.
+#
+# Covers the EDA notebook (fa26/visualizations/), the OCR accuracy notebook
+# (fa26/model_comparison/), normalization (standard library only) and the
+# geocoding scripts (fa26/geocoding/, fa26/geocoding_vol1/).
+# These versions were installed into a new virtual environment and used to
+# re-run both notebooks and the Volume 2 map script without errors (December 2026).
+#
+# OCR capture uses a separate, pinned conda environment instead:
+# fa26/ocr/environment.yml and fa26/ocr/pyproject.toml.
+#
+#   python3.11 -m venv .venv
+#   source .venv/bin/activate
+#   pip install -r requirements.txt
+
+pandas==3.1.2
+numpy==2.4.6
+matplotlib==3.11.2
+seaborn==0.13.2
+rapidfuzz==3.14.7
+folium==1.0.0
+requests==2.34.2
+jupyterlab==4.6.7
+nbconvert==7.17.2
+ipykernel==7.4.0
